@@ -7,9 +7,6 @@ Three independent forecasting approaches on the same closing-price series:
   3. Monte Carlo  — Geometric Brownian Motion simulation, the standard way
                     analysts do "MCMC-style" stock path simulation
 
-Each function is self-contained: give it price data, get back predictions,
-an RMSE, and a plotly figure. Run standalone or import into another script.
-"""
 
 import math
 

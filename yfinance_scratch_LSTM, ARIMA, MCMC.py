@@ -2,36 +2,7 @@
 Stock price forecasting ensemble: LSTM + ARIMA + VAR + Metropolis-Hastings (MCMC/GBM),
 combined into an optimally-weighted ensemble via linear programming (PuLP).
 
-This is a corrected, runnable rewrite of the original script. Fixes applied:
-  - Dozens of typos (MinMAxScaler -> MinMaxScaler, LTSM -> LSTM, Desnse -> Dense,
-    mean_sqaured_error -> mean_squared_error, np.random.iniform -> np.random.uniform,
-    range[N] -> range(N), forcast -> forecast, plt.stle.use[...] (invalid) removed, etc.)
-  - Fixed broken f-strings (f'RMSE LSTM:(rmse)' -> f'RMSE LSTM: {rmse}')
-  - Fixed invalid syntax (feature_range+(0,1), step+len(...), axis==1 inside .drop(),
-    hist_data.drop = (...) which was an assignment instead of a method call, etc.)
-  - Removed the "redownload the exact same date range and treat it as future data"
-    bug, which made every RMSE comparison circular/meaningless. Replaced with a
-    proper train/test split: the last N_FORECAST trading days are held out and used
-    as ground truth to score each model's forecast.
-  - Fixed variable name collisions (x_train reused for both the LSTM input tensor
-    and the plot's x-axis index).
-  - Fixed hardcoded reshape sizes (203, 50, 22, 23 etc.) that broke the moment the
-    date range or data length changed. Shapes are now derived from actual array
-    lengths.
-  - Fixed the VAR section (undefined `df`, `mode4`/`model4` typo mismatch,
-    `model4_fit.forcast(model4_fit.y, ...)` which isn't the correct statsmodels API).
-  - Fixed the Metropolis-Hastings sampler (broken indexing, `stock_price` used
-    before assignment, off-by-one loop bounds) and used it properly as the random
-    driver for a GBM-style Monte Carlo price path.
-  - Fixed the PuLP optimization: the original tried to minimize `mse` computed from
-    an empty `preds` list before it was ever populated, which is not a valid LP (you
-    can't minimize a raw signed residual either -- it's unbounded below). Replaced
-    with a proper linear-programming formulation that minimizes total absolute
-    forecast error of the weighted ensemble on the held-out period, subject to
-    weights summing to 1 and each weight capped in [0, 0.6].
-  - Removed duplicate/unused imports (duplicate MinMaxScaler import, unused
-    EarlyStopping/math imports that were never used correctly, `from keras.layers
-    import *` which pollutes the namespace and silently shadows names).
+
 
 Run with:  python stock_ensemble_forecast.py
 Requires:  yfinance, pandas, numpy, scikit-learn, keras/tensorflow, pmdarima,
